@@ -67,7 +67,7 @@ export function OrderCard({
     <div className="bg-white border border-hairline rounded-md p-3 shadow-xs mt-2">
       <div className="flex items-start justify-between gap-2 mb-1.5">
         <span className="font-display text-[13px] font-medium text-ink-soft truncate leading-tight">
-          #{order.id} {order.customer_name}
+          #{order.order_number ?? order.id}
         </span>
         <span
           className="shrink-0 text-[9px] font-semibold uppercase tracking-[0.06em] px-1.5 py-0.5 rounded-sm"
@@ -75,11 +75,6 @@ export function OrderCard({
         >
           {BUSINESS_UNIT_LABELS[order.business_unit]}
         </span>
-      </div>
-
-      <div className="flex justify-between text-[11px] text-ink-muted">
-        <span>{order.kg_amount} kg</span>
-        <span>${order.price.toLocaleString()}</span>
       </div>
 
       {currentStage?.machine_id && (
@@ -96,9 +91,9 @@ export function OrderCard({
         <p className="text-[11px] text-danger mt-1">{error}</p>
       )}
 
-      {nextStages.length > 0 && (
+      {nextStages.filter((s) => s !== "finalizado").length > 0 && (
         <div className="mt-2 space-y-1">
-          {nextStages.map((stage) => (
+          {nextStages.filter((s) => s !== "finalizado").map((stage) => (
             <button
               key={stage}
               onClick={() => handleAdvanceClick(stage)}

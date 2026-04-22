@@ -7,7 +7,7 @@ import {
   STAGE_DISPLAY_NAMES,
   type Stage,
 } from "@/lib/constants";
-import type { Order, OrderStage, Machine, Customer } from "@/lib/types";
+import type { Order, OrderStage, Machine } from "@/lib/types";
 import { OrderCard } from "./OrderCard";
 import { NewOrderForm } from "./NewOrderForm";
 
@@ -15,13 +15,12 @@ export function KanbanBoard() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [stages, setStages] = useState<OrderStage[]>([]);
   const [machines, setMachines] = useState<Machine[]>([]);
-  const [customers, setCustomers] = useState<Customer[]>([]);
   const [showNewOrder, setShowNewOrder] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
-    const [ordersRes, stagesRes, machinesRes, customersRes] = await Promise.all([
+    const [ordersRes, stagesRes, machinesRes] = await Promise.all([
       supabase
         .from("orders")
         .select("*")
@@ -32,7 +31,6 @@ export function KanbanBoard() {
         .select("*")
         .is("ended_at", null),
       supabase.from("machines").select("*").order("name"),
-      supabase.from("customers").select("*").order("name"),
     ]);
 
     if (ordersRes.error || stagesRes.error || machinesRes.error) {
@@ -44,7 +42,6 @@ export function KanbanBoard() {
     setOrders(ordersRes.data || []);
     setStages(stagesRes.data || []);
     setMachines(machinesRes.data || []);
-    setCustomers(customersRes.data || []);
     setLoading(false);
     setError(null);
   }, []);
@@ -251,8 +248,7 @@ export function KanbanBoard() {
                     machines={machines.filter(
                       (m) =>
                         (stage === "recibido" && m.type === "washer") ||
-                        (stage === "lavando" && m.type === "dryer") ||
-                        true
+                        (stage === "lavando" && m.type === "dryer")
                     )}
                     onAdvanced={fetchData}
                   />
@@ -265,7 +261,6 @@ export function KanbanBoard() {
 
       {showNewOrder && (
         <NewOrderForm
-          customers={customers}
           onCreated={() => {
             setShowNewOrder(false);
             fetchData();

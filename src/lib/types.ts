@@ -25,13 +25,14 @@ export interface Customer {
 
 export interface Order {
   id: number;
+  order_number: string | null;
   customer_id: string | null;
-  customer_name: string;
-  kg_amount: number;
-  price: number;
-  payment_method: PaymentMethod;
+  customer_name: string | null;
+  kg_amount: number | null;
+  price: number | null;
+  payment_method: PaymentMethod | null;
   business_unit: BusinessUnit;
-  delivery_method: DeliveryMethod;
+  delivery_method: DeliveryMethod | null;
   address: string | null;
   observations: string | null;
   status: Stage;
@@ -58,15 +59,8 @@ export interface MachineWithCycles extends Machine {
 }
 
 export interface CreateOrderInput {
-  customer_name: string;
-  customer_id?: string | null;
-  kg_amount: number;
-  price: number;
-  payment_method: PaymentMethod;
+  order_number: string;
   business_unit: BusinessUnit;
-  delivery_method: DeliveryMethod;
-  address?: string | null;
-  observations?: string | null;
 }
 
 export interface AdvanceStageInput {

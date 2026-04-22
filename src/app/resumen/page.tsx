@@ -17,7 +17,6 @@ type PeriodType = "daily" | "weekly" | "monthly";
 interface UnitData {
   orders: number;
   kg: number;
-  revenue: number;
   stageTimes: { stage: Stage; totalMinutes: number }[];
   machineCycles: number;
 }
@@ -25,13 +24,20 @@ interface UnitData {
 interface PeriodSummary {
   totalOrders: number;
   totalKg: number;
-  totalRevenue: number;
   byUnit: Record<BusinessUnit, UnitData>;
   machines: (Machine & { cyclesInPeriod: number })[];
 }
 
 const LABOR_STAGES: Stage[] = ["recibido", "lavando", "secando", "doblado", "listo"];
 const UNITS: BusinessUnit[] = ["walkin", "b2b", "subscription"];
+
+const STAGE_SHORT: Partial<Record<Stage, string>> = {
+  recibido: "Recibido",
+  lavando: "Lavando",
+  secando: "Secando",
+  doblado: "Doblado",
+  listo: "Listo",
+};
 
 function getDateRange(periodType: PeriodType, offset: number) {
   const now = new Date();
@@ -115,7 +121,6 @@ export default function ResumenPage() {
       const emptyUnit = (): UnitData => ({
         orders: 0,
         kg: 0,
-        revenue: 0,
         stageTimes: [],
         machineCycles: 0,
       });
@@ -129,7 +134,6 @@ export default function ResumenPage() {
         setSummary({
           totalOrders: 0,
           totalKg: 0,
-          totalRevenue: 0,
           byUnit,
           machines: machines.map((m) => ({ ...m, cyclesInPeriod: 0 })),
         });
@@ -155,7 +159,6 @@ export default function ResumenPage() {
         const u = byUnit[order.business_unit as BusinessUnit];
         u.orders++;
         u.kg += order.kg_amount || 0;
-        u.revenue += order.price || 0;
       }
 
       const stageMinutesMap: Record<BusinessUnit, Partial<Record<Stage, number>>> = {
@@ -185,14 +188,13 @@ export default function ResumenPage() {
 
       for (const unit of UNITS) {
         byUnit[unit].stageTimes = LABOR_STAGES
-          .filter((s) => (stageMinutesMap[unit][s] || 0) > 0)
+          .filter((s) => Math.round(stageMinutesMap[unit][s] || 0) > 0)
           .map((s) => ({ stage: s, totalMinutes: stageMinutesMap[unit][s]! }));
       }
 
       setSummary({
         totalOrders: orders.length,
         totalKg: orders.reduce((a, o) => a + (o.kg_amount || 0), 0),
-        totalRevenue: orders.reduce((a, o) => a + (o.price || 0), 0),
         byUnit,
         machines: machines.map((m) => ({ ...m, cyclesInPeriod: machineCyclesMap.get(m.id) || 0 })),
       });
@@ -268,7 +270,7 @@ export default function ResumenPage() {
         </div>
       </div>
 
-      <div className="p-4">
+      <div className="px-5 py-4 max-w-xl mx-auto">
         {loading && (
           <div className="space-y-2">
             {[1, 2, 3, 4].map((i) => (
@@ -296,119 +298,112 @@ export default function ResumenPage() {
         {!loading && summary && summary.totalOrders > 0 && (
           <>
             {/* Totals */}
-            <div className="flex mb-4 py-3 bg-white border border-hairline rounded-md shadow-xs">
+            <div className="flex mb-4 py-3.5 bg-white border border-hairline rounded-md shadow-xs">
               <div className="text-center flex-1">
-                <div className="font-display text-xl font-light text-emma">
+                <div className="font-display text-2xl font-light text-emma">
                   {summary.totalOrders}
                 </div>
-                <div className="text-[9px] text-ink-muted tracking-[0.06em] uppercase font-display font-medium mt-0.5">
+                <div className="text-[11px] text-ink-muted tracking-[0.06em] uppercase font-display font-medium mt-0.5">
                   Órdenes
                 </div>
               </div>
               <div className="w-px bg-hairline" />
               <div className="text-center flex-1">
-                <div className="font-display text-xl font-light text-emma">
+                <div className="font-display text-2xl font-light text-emma">
                   {summary.totalKg} kg
                 </div>
-                <div className="text-[9px] text-ink-muted tracking-[0.06em] uppercase font-display font-medium mt-0.5">
+                <div className="text-[11px] text-ink-muted tracking-[0.06em] uppercase font-display font-medium mt-0.5">
                   Peso
                 </div>
               </div>
-              <div className="w-px bg-hairline" />
-              <div className="text-center flex-1">
-                <div className="font-display text-xl font-light text-emma">
-                  ${summary.totalRevenue.toLocaleString()}
-                </div>
-                <div className="text-[9px] text-ink-muted tracking-[0.06em] uppercase font-display font-medium mt-0.5">
-                  Ingresos
+            </div>
+
+            {/* Units + Machines side by side */}
+            <div className="grid gap-4 items-start" style={{ gridTemplateColumns: "3fr 2fr" }}>
+              {/* Left: business units */}
+              <div>
+                <h3 className="font-display text-xs font-medium uppercase tracking-[0.16em] text-ink-muted mb-2">
+                  Unidades
+                </h3>
+                <div className="space-y-2">
+                  {UNITS.map((unit) => {
+                    const data = summary.byUnit[unit];
+
+                    if (data.orders === 0) {
+                      return (
+                        <div key={unit} className="flex items-center gap-2 px-3.5 py-2.5 bg-white border border-hairline rounded-md shadow-xs opacity-40">
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: BUSINESS_UNIT_COLORS[unit] }}
+                          />
+                          <span className="text-xs text-ink-muted">{BUSINESS_UNIT_LABELS[unit]}</span>
+                          <span className="text-[11px] text-ink-muted ml-auto">sin actividad</span>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div
+                        key={unit}
+                        className="bg-white border border-hairline rounded-md shadow-xs overflow-hidden"
+                      >
+                        <div className="px-3.5 pt-3 pb-2.5 border-b border-hairline">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className="w-2 h-2 rounded-full shrink-0"
+                              style={{ backgroundColor: BUSINESS_UNIT_COLORS[unit] }}
+                            />
+                            <span className="text-xs font-medium text-ink-soft">
+                              {BUSINESS_UNIT_LABELS[unit]}
+                            </span>
+                          </div>
+                          <div className="text-xs text-ink-muted mt-1">
+                            {data.orders} órd · {data.kg} kg
+                          </div>
+                        </div>
+                        <div className="px-3.5 py-2.5 space-y-1.5">
+                          {data.stageTimes.map(({ stage, totalMinutes }) => (
+                            <div key={stage} className="flex justify-between items-baseline gap-1">
+                              <span className="text-xs text-ink-muted">
+                                {STAGE_SHORT[stage] ?? STAGE_DISPLAY_NAMES[stage]}
+                              </span>
+                              <span className="text-xs font-medium text-ink-soft tabular-nums shrink-0">
+                                {formatMinutes(totalMinutes)}
+                              </span>
+                            </div>
+                          ))}
+                          {data.machineCycles > 0 && (
+                            <div className="flex justify-between items-baseline gap-1 pt-1.5 mt-0.5 border-t border-hairline">
+                              <span className="text-xs text-ink-muted">Ciclos</span>
+                              <span className="text-xs font-medium text-ink-soft tabular-nums">
+                                {data.machineCycles}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-            </div>
 
-            {/* By business unit */}
-            <h3 className="font-display text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted mb-2">
-              Por unidad de negocio
-            </h3>
-            <div className="space-y-2">
-              {UNITS.map((unit) => {
-                const data = summary.byUnit[unit];
-                return (
-                  <div
-                    key={unit}
-                    className="bg-white border border-hairline rounded-md shadow-xs overflow-hidden"
-                  >
-                    <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-hairline">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="w-2 h-2 rounded-full"
-                          style={{ backgroundColor: BUSINESS_UNIT_COLORS[unit] }}
-                        />
-                        <span className="text-sm font-medium text-ink-soft">
-                          {BUSINESS_UNIT_LABELS[unit]}
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-ink-muted">
-                        {data.orders} órd · {data.kg} kg ·{" "}
-                        <span className="text-emma font-medium">
-                          ${data.revenue.toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-
-                    {data.orders === 0 ? (
-                      <div className="px-3.5 py-3 text-[11px] text-ink-muted">
-                        Sin actividad
-                      </div>
-                    ) : (
-                      <div className="px-3.5 py-2.5 space-y-1.5">
-                        {data.stageTimes.map(({ stage, totalMinutes }) => (
-                          <div key={stage} className="flex justify-between items-center">
-                            <span className="text-[11px] text-ink-muted">
-                              {STAGE_DISPLAY_NAMES[stage]}
-                            </span>
-                            <span className="text-[11px] font-medium text-ink-soft tabular-nums">
-                              {formatMinutes(totalMinutes)}
-                            </span>
-                          </div>
-                        ))}
-                        {data.machineCycles > 0 && (
-                          <div className="flex justify-between items-center pt-1.5 mt-0.5 border-t border-hairline">
-                            <span className="text-[11px] text-ink-muted">
-                              Ciclos de máquina
-                            </span>
-                            <span className="text-[11px] font-medium text-ink-soft tabular-nums">
-                              {data.machineCycles}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    )}
+              {/* Right: machines as compact list */}
+              <div>
+                <h3 className="font-display text-xs font-medium uppercase tracking-[0.16em] text-ink-muted mb-2">
+                  Máquinas
+                </h3>
+                <div className="bg-white border border-hairline rounded-md shadow-xs overflow-hidden">
+                  <div className="flex items-center justify-between px-3.5 py-1.5 bg-paper border-b border-hairline">
+                    <span className="text-[10px] font-display font-medium uppercase tracking-[0.1em] text-ink-muted">Máquina</span>
+                    <span className="text-[10px] font-display font-medium uppercase tracking-[0.1em] text-ink-muted">Ciclos</span>
                   </div>
-                );
-              })}
-            </div>
-
-            {/* Machines */}
-            <h3 className="font-display text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted mt-5 mb-2">
-              Máquinas
-            </h3>
-            <div className="space-y-1.5">
-              {summary.machines.map((machine) => (
-                <div
-                  key={machine.id}
-                  className="p-3 bg-white border border-hairline rounded-md shadow-xs"
-                >
-                  <div className="flex justify-between">
-                    <span className="text-sm font-medium text-ink-soft">{machine.name}</span>
-                    <span className="text-[11px] text-ink-muted tabular-nums">
-                      {machine.cyclesInPeriod} ciclos
-                    </span>
+                  <div className="divide-y divide-hairline">
+                    {summary.machines.map((machine) => (
+                      <MachineRow key={machine.id} machine={machine} />
+                    ))}
                   </div>
-                  {machine.maintenance_threshold > 0 && (
-                    <MachineMaintenanceCheck machine={machine} />
-                  )}
                 </div>
-              ))}
+              </div>
             </div>
           </>
         )}
@@ -417,25 +412,33 @@ export default function ResumenPage() {
   );
 }
 
-function MachineMaintenanceCheck({ machine }: { machine: Machine }) {
+function MachineRow({ machine }: { machine: Machine & { cyclesInPeriod: number } }) {
   const [totalCycles, setTotalCycles] = useState<number | null>(null);
 
   useEffect(() => {
+    if (machine.maintenance_threshold <= 0) return;
     supabase
       .from("order_stages")
       .select("id", { count: "exact", head: true })
       .eq("machine_id", machine.id)
       .not("ended_at", "is", null)
       .then(({ count }) => setTotalCycles(count || 0));
-  }, [machine.id]);
+  }, [machine.id, machine.maintenance_threshold]);
 
-  if (totalCycles === null) return null;
-  if (totalCycles < machine.maintenance_threshold * 0.9) return null;
+  const nearMaintenance =
+    totalCycles !== null && totalCycles >= machine.maintenance_threshold * 0.9;
 
   return (
-    <div className="mt-2 text-[11px] text-danger border-l-2 border-danger pl-2">
-      {totalCycles} ciclos acumulados · mantenimiento recomendado a los{" "}
-      {machine.maintenance_threshold}
+    <div className="flex items-center justify-between px-3.5 py-3">
+      <div className="flex items-center gap-2 min-w-0">
+        <span className="text-xs font-medium text-ink-soft truncate">{machine.name}</span>
+        {nearMaintenance && (
+          <span className="text-[10px] text-danger font-medium shrink-0">mant.</span>
+        )}
+      </div>
+      <span className="text-xs font-medium text-emma tabular-nums shrink-0 ml-2">
+        {machine.cyclesInPeriod}
+      </span>
     </div>
   );
 }
