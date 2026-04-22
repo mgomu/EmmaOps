@@ -20,21 +20,28 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-paper">
       {isOffline && (
-        <div className="bg-yellow-500 text-white text-center py-2 text-sm font-medium">
-          Sin conexión. Esperando red...
+        <div className="bg-warning text-paper text-center py-2 text-[10px] font-medium tracking-[0.12em] uppercase">
+          Sin conexión · esperando red
         </div>
       )}
-      <nav className="flex justify-between items-center px-4 py-3 bg-[#1a1a2e] text-white">
-        <h1 className="text-lg font-bold">EmmaOps</h1>
+      <nav className="flex justify-between items-center px-4 py-3 bg-emma border-b border-emma-hover">
+        <div>
+          <div className="font-display font-light text-[15px] text-paper leading-none tracking-tight">
+            emma
+          </div>
+          <div className="font-display font-medium text-[8px] text-paper/40 tracking-[0.32em] uppercase mt-0.5">
+            O P S
+          </div>
+        </div>
         <div className="flex gap-2">
-          <span className="px-3.5 py-1.5 rounded-full text-[13px] bg-white text-[#1a1a2e]">
+          <span className="px-3 py-1.5 rounded text-[10px] font-display font-medium tracking-[0.1em] uppercase bg-paper text-emma">
             Tablero
           </span>
           <Link
             href="/resumen"
-            className="px-3.5 py-1.5 rounded-full text-[13px] border border-white/30 text-white/70"
+            className="px-3 py-1.5 rounded text-[10px] font-display font-medium tracking-[0.1em] uppercase border border-paper/25 text-paper/55"
           >
             Resumen
           </Link>

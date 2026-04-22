@@ -92,21 +92,28 @@ export function NewOrderForm({ customers, onCreated, onClose }: NewOrderFormProp
     if (customer.address) setAddress(customer.address);
   };
 
+  const labelClass =
+    "font-display text-[10px] font-medium text-ink-muted uppercase tracking-[0.12em]";
+  const inputClass =
+    "mt-1 w-full px-3 py-2.5 border border-hairline rounded-md text-sm bg-paper-soft text-ink focus:outline-none focus:border-emma";
+
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-end z-50">
-      <div className="bg-white w-full rounded-t-xl max-h-[85vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white border-b px-4 py-3 flex justify-between items-center">
-          <h2 className="text-base font-semibold">Nueva Orden</h2>
-          <button onClick={onClose} className="text-gray-400 text-xl">×</button>
+    <div className="fixed inset-0 bg-ink/40 flex items-end z-50">
+      <div className="bg-paper w-full rounded-t-xl max-h-[88vh] overflow-y-auto border-t border-hairline">
+        <div className="sticky top-0 bg-paper border-b border-hairline px-4 py-3 flex justify-between items-center">
+          <h2 className="font-display text-sm font-medium text-emma tracking-tight">
+            Nueva Orden
+          </h2>
+          <button onClick={onClose} className="text-ink-muted text-xl leading-none">
+            ×
+          </button>
         </div>
 
         <div className="p-4 space-y-4">
           {/* Business Unit */}
           <div>
-            <label className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-              Tipo de cliente
-            </label>
-            <div className="grid grid-cols-3 gap-2 mt-1">
+            <label className={labelClass}>Tipo de cliente</label>
+            <div className="grid grid-cols-3 gap-2 mt-1.5">
               {(Object.entries(BUSINESS_UNIT_LABELS) as [BusinessUnit, string][]).map(
                 ([key, label]) => (
                   <button
@@ -116,20 +123,20 @@ export function NewOrderForm({ customers, onCreated, onClose }: NewOrderFormProp
                       setCustomerId(null);
                       if (key === "walkin") setCustomerName("");
                     }}
-                    className="py-3 rounded-md text-sm font-medium transition-colors min-h-[48px]"
+                    className="py-2.5 rounded-md text-[12px] font-medium transition-colors min-h-[44px]"
                     style={{
                       backgroundColor:
                         businessUnit === key
-                          ? BUSINESS_UNIT_COLORS[key] + "20"
-                          : "#f3f4f6",
+                          ? BUSINESS_UNIT_COLORS[key] + "18"
+                          : "#fbfaf5",
                       color:
                         businessUnit === key
                           ? BUSINESS_UNIT_COLORS[key]
-                          : "#666",
+                          : "#6e6e63",
                       border:
                         businessUnit === key
-                          ? `2px solid ${BUSINESS_UNIT_COLORS[key]}`
-                          : "2px solid transparent",
+                          ? `1.5px solid ${BUSINESS_UNIT_COLORS[key]}`
+                          : "1.5px solid #d9d7cf",
                     }}
                   >
                     {label}
@@ -139,21 +146,19 @@ export function NewOrderForm({ customers, onCreated, onClose }: NewOrderFormProp
             </div>
           </div>
 
-          {/* Customer Picker for B2B/Subscription */}
+          {/* Customer Picker */}
           {businessUnit !== "walkin" && filteredCustomers.length > 0 && (
             <div>
-              <label className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-                Cliente existente
-              </label>
-              <div className="mt-1 space-y-1">
+              <label className={labelClass}>Cliente existente</label>
+              <div className="mt-1.5 space-y-1">
                 {filteredCustomers.map((c) => (
                   <button
                     key={c.id}
                     onClick={() => handleCustomerSelect(c)}
-                    className={`w-full text-left px-3 py-2 rounded text-sm ${
+                    className={`w-full text-left px-3 py-2 rounded-md text-sm border transition-colors ${
                       customerId === c.id
-                        ? "bg-blue-50 border border-blue-300"
-                        : "bg-gray-50"
+                        ? "border-emma bg-emma-wash text-emma"
+                        : "border-hairline bg-paper-soft text-ink-soft"
                     }`}
                   >
                     {c.name}
@@ -165,103 +170,93 @@ export function NewOrderForm({ customers, onCreated, onClose }: NewOrderFormProp
 
           {/* Customer Name */}
           <div>
-            <label className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-              Nombre del cliente
-            </label>
+            <label className={labelClass}>Nombre del cliente</label>
             <input
               type="text"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder="Nombre"
-              className={`mt-1 w-full px-3 py-2.5 border rounded-md text-sm ${
-                errors.customer_name ? "border-red-500" : "border-gray-300"
-              }`}
+              className={`${inputClass} ${errors.customer_name ? "border-danger" : ""}`}
             />
             {errors.customer_name && (
-              <p className="text-[11px] text-red-500 mt-0.5">{errors.customer_name}</p>
+              <p className="text-[11px] text-danger mt-0.5">{errors.customer_name}</p>
             )}
           </div>
 
           {/* KG + Price */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-                Kilos
-              </label>
+              <label className={labelClass}>Kilos</label>
               <input
                 type="number"
                 inputMode="decimal"
                 value={kgAmount}
                 onChange={(e) => setKgAmount(e.target.value)}
                 placeholder="0.0"
-                className={`mt-1 w-full px-3 py-2.5 border rounded-md text-sm ${
-                  errors.kg_amount ? "border-red-500" : "border-gray-300"
-                }`}
+                className={`${inputClass} ${errors.kg_amount ? "border-danger" : ""}`}
               />
+              {errors.kg_amount && (
+                <p className="text-[11px] text-danger mt-0.5">{errors.kg_amount}</p>
+              )}
             </div>
             <div>
-              <label className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-                Precio
-              </label>
+              <label className={labelClass}>Precio</label>
               <input
                 type="number"
                 inputMode="decimal"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="$0"
-                className={`mt-1 w-full px-3 py-2.5 border rounded-md text-sm ${
-                  errors.price ? "border-red-500" : "border-gray-300"
-                }`}
+                className={`${inputClass} ${errors.price ? "border-danger" : ""}`}
               />
+              {errors.price && (
+                <p className="text-[11px] text-danger mt-0.5">{errors.price}</p>
+              )}
             </div>
           </div>
 
           {/* Payment Method */}
           <div>
-            <label className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-              Método de pago
-            </label>
-            <div className="grid grid-cols-3 gap-2 mt-1">
-              {(
-                Object.entries(PAYMENT_METHOD_LABELS) as [PaymentMethod, string][]
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  onClick={() => setPaymentMethod(key)}
-                  className={`py-2.5 rounded-md text-sm min-h-[48px] ${
-                    paymentMethod === key
-                      ? "bg-[#1a1a2e] text-white"
-                      : "bg-gray-100 text-gray-600"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
+            <label className={labelClass}>Método de pago</label>
+            <div className="grid grid-cols-3 gap-2 mt-1.5">
+              {(Object.entries(PAYMENT_METHOD_LABELS) as [PaymentMethod, string][]).map(
+                ([key, label]) => (
+                  <button
+                    key={key}
+                    onClick={() => setPaymentMethod(key)}
+                    className={`py-2.5 rounded-md text-[12px] font-medium border min-h-[44px] transition-colors ${
+                      paymentMethod === key
+                        ? "bg-emma text-paper border-emma"
+                        : "bg-paper-soft text-ink-muted border-hairline"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                )
+              )}
             </div>
           </div>
 
           {/* Delivery Method */}
           <div>
-            <label className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-              Entrega
-            </label>
-            <div className="grid grid-cols-2 gap-2 mt-1">
+            <label className={labelClass}>Entrega</label>
+            <div className="grid grid-cols-2 gap-2 mt-1.5">
               <button
                 onClick={() => setDeliveryMethod("pickup")}
-                className={`py-2.5 rounded-md text-sm min-h-[48px] ${
+                className={`py-2.5 rounded-md text-[12px] font-medium border min-h-[44px] transition-colors ${
                   deliveryMethod === "pickup"
-                    ? "bg-[#1a1a2e] text-white"
-                    : "bg-gray-100 text-gray-600"
+                    ? "bg-emma text-paper border-emma"
+                    : "bg-paper-soft text-ink-muted border-hairline"
                 }`}
               >
                 Recoger en tienda
               </button>
               <button
                 onClick={() => setDeliveryMethod("delivery")}
-                className={`py-2.5 rounded-md text-sm min-h-[48px] ${
+                className={`py-2.5 rounded-md text-[12px] font-medium border min-h-[44px] transition-colors ${
                   deliveryMethod === "delivery"
-                    ? "bg-[#1a1a2e] text-white"
-                    : "bg-gray-100 text-gray-600"
+                    ? "bg-emma text-paper border-emma"
+                    : "bg-paper-soft text-ink-muted border-hairline"
                 }`}
               >
                 A domicilio
@@ -271,44 +266,40 @@ export function NewOrderForm({ customers, onCreated, onClose }: NewOrderFormProp
 
           {deliveryMethod === "delivery" && (
             <div>
-              <label className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-                Dirección
-              </label>
+              <label className={labelClass}>Dirección</label>
               <input
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Dirección de entrega"
-                className="mt-1 w-full px-3 py-2.5 border border-gray-300 rounded-md text-sm"
+                className={inputClass}
               />
             </div>
           )}
 
           {/* Observations */}
           <div>
-            <label className="text-[11px] font-medium text-gray-500 uppercase tracking-wide">
-              Observaciones (opcional)
-            </label>
+            <label className={labelClass}>Observaciones (opcional)</label>
             <textarea
               value={observations}
               onChange={(e) => setObservations(e.target.value)}
               placeholder="Instrucciones especiales..."
               rows={2}
-              className="mt-1 w-full px-3 py-2.5 border border-gray-300 rounded-md text-sm"
+              className={inputClass}
             />
           </div>
 
           {errors.form && (
-            <p className="text-sm text-red-500">{errors.form}</p>
+            <p className="text-sm text-danger">{errors.form}</p>
           )}
 
           {/* Submit */}
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="w-full py-3 bg-[#1a1a2e] text-white rounded-md font-medium text-sm active:bg-[#2a2a4e] transition-colors disabled:opacity-50 min-h-[48px]"
+            className="w-full py-3 bg-emma text-paper rounded-md font-display font-medium text-sm active:bg-emma-deep transition-colors disabled:opacity-50 min-h-[48px]"
           >
-            {submitting ? "Creando..." : "Crear Orden"}
+            {submitting ? "Creando···" : "Crear Orden"}
           </button>
         </div>
       </div>

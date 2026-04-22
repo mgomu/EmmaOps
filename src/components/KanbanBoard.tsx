@@ -87,22 +87,22 @@ export function KanbanBoard() {
     );
     if (!activeStage) return null;
     const order = orders.find((o) => o.id === activeStage.order_id);
-    return order ? `Orden #${order.id}` : null;
+    return order ? `#${order.id}` : null;
   };
 
   if (loading) {
     return (
-      <div className="p-3">
-        <div className="flex gap-2 mb-3">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-8 w-32 bg-gray-200 rounded-full animate-pulse" />
+      <div className="flex min-h-[calc(100vh-52px)]">
+        <div className="w-44 shrink-0 bg-paper-soft border-r border-hairline p-3 flex flex-col gap-2">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div key={i} className="h-10 bg-emma-pale rounded animate-pulse" />
           ))}
         </div>
-        <div className="flex gap-2">
+        <div className="flex-1 flex gap-3 p-4">
           {KANBAN_STAGES.map((stage) => (
-            <div key={stage} className="min-w-[160px] flex-1">
-              <div className="h-6 w-20 bg-gray-200 rounded animate-pulse mb-2" />
-              <div className="h-24 bg-gray-100 rounded-lg animate-pulse" />
+            <div key={stage} className="min-w-[180px] flex-1">
+              <div className="h-5 w-20 bg-emma-pale rounded animate-pulse mb-3" />
+              <div className="h-24 bg-emma-wash rounded-lg animate-pulse" />
             </div>
           ))}
         </div>
@@ -113,13 +113,13 @@ export function KanbanBoard() {
   if (error) {
     return (
       <div className="p-8 text-center">
-        <p className="text-red-500 text-sm">{error}</p>
+        <p className="text-danger text-sm">{error}</p>
         <button
           onClick={() => {
             setLoading(true);
             fetchData();
           }}
-          className="mt-3 px-4 py-2 bg-gray-100 rounded text-sm"
+          className="mt-3 px-4 py-2 border border-hairline rounded text-sm text-ink-muted"
         >
           Reintentar
         </button>
@@ -127,88 +127,141 @@ export function KanbanBoard() {
     );
   }
 
+  const washers = machines.filter((m) => m.type === "washer");
+  const dryers = machines.filter((m) => m.type === "dryer");
+
   return (
     <>
-      {/* Machine status bar */}
-      <div className="flex gap-2 px-3 py-2 bg-white border-b overflow-x-auto">
-        {machines.map((machine) => {
-          const activeOrder = getMachineStatus(machine);
-          return (
-            <div
-              key={machine.id}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${
-                activeOrder
-                  ? "bg-orange-50 text-orange-700"
-                  : "bg-green-50 text-green-700"
-              }`}
-            >
-              <span
-                className={`inline-block w-2 h-2 rounded-full mr-1.5 ${
-                  activeOrder ? "bg-orange-500" : "bg-green-500"
-                }`}
-              />
-              {machine.name}
-              {activeOrder ? ` → ${activeOrder}` : " — Libre"}
+      <div className="flex min-h-[calc(100vh-52px)]">
+        {/* Machine sidebar */}
+        <aside className="w-44 shrink-0 bg-paper-soft border-r border-hairline flex flex-col py-3 px-2 gap-4 overflow-y-auto">
+          {/* Nueva orden */}
+          <button
+            onClick={() => setShowNewOrder(true)}
+            className="w-full py-2.5 rounded bg-emma text-paper text-[11px] font-display font-medium tracking-[0.1em] uppercase active:bg-emma-deep transition-colors"
+          >
+            Nueva orden
+          </button>
+
+          {/* Lavadoras */}
+          <div>
+            <p className="font-display text-[9px] font-medium uppercase tracking-[0.18em] text-ink-muted px-1 mb-2">
+              Lavadoras
+            </p>
+            <div className="flex flex-col gap-1.5">
+              {washers.map((machine) => {
+                const activeOrder = getMachineStatus(machine);
+                return (
+                  <div
+                    key={machine.id}
+                    className={`flex items-center gap-2 px-2.5 py-2 rounded border text-[11px] font-medium ${
+                      activeOrder
+                        ? "border-hairline-strong bg-paper text-warning"
+                        : "border-hairline bg-paper text-success"
+                    }`}
+                  >
+                    <span
+                      className={`inline-block w-1.5 h-1.5 shrink-0 rounded-full ${
+                        activeOrder ? "bg-warning" : "bg-success"
+                      }`}
+                    />
+                    <span className="leading-tight">
+                      <span className="block text-ink">{machine.name}</span>
+                      <span className={`text-[9px] font-normal ${activeOrder ? "text-warning" : "text-ink-muted"}`}>
+                        {activeOrder ? activeOrder : "Libre"}
+                      </span>
+                    </span>
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
-      </div>
+          </div>
 
-      {/* Kanban columns */}
-      <div className="flex gap-2 p-3 overflow-x-auto min-h-[calc(100vh-120px)]">
-        {KANBAN_STAGES.map((stage) => {
-          const stageOrders = getOrdersByStage(stage);
-          return (
-            <div
-              key={stage}
-              className="min-w-[160px] flex-1 bg-gray-100 rounded-lg p-2"
-              role="region"
-              aria-label={`${STAGE_DISPLAY_NAMES[stage]} - ${stageOrders.length} orden${stageOrders.length !== 1 ? "es" : ""}`}
-            >
-              <div className="flex justify-between items-center px-2 py-1">
-                <span className="text-[11px] font-bold uppercase tracking-wide text-gray-500">
-                  {STAGE_DISPLAY_NAMES[stage]}
-                </span>
-                <span className="text-[10px] bg-gray-200 rounded-full px-2 py-0.5">
-                  {stageOrders.length}
-                </span>
-              </div>
+          {/* Divider */}
+          <div className="border-t border-hairline mx-1" />
 
-              {stageOrders.length === 0 && stage === "recibido" && orders.length === 0 && (
-                <div className="text-center py-8 text-gray-400 text-[11px]">
-                  No hay órdenes activas.
-                  <br />
-                  Crea la primera con [+]
+          {/* Secadoras */}
+          <div>
+            <p className="font-display text-[9px] font-medium uppercase tracking-[0.18em] text-ink-muted px-1 mb-2">
+              Secadoras
+            </p>
+            <div className="flex flex-col gap-1.5">
+              {dryers.map((machine) => {
+                const activeOrder = getMachineStatus(machine);
+                return (
+                  <div
+                    key={machine.id}
+                    className={`flex items-center gap-2 px-2.5 py-2 rounded border text-[11px] font-medium ${
+                      activeOrder
+                        ? "border-hairline-strong bg-paper text-warning"
+                        : "border-hairline bg-paper text-success"
+                    }`}
+                  >
+                    <span
+                      className={`inline-block w-1.5 h-1.5 shrink-0 rounded-full ${
+                        activeOrder ? "bg-warning" : "bg-success"
+                      }`}
+                    />
+                    <span className="leading-tight">
+                      <span className="block text-ink">{machine.name}</span>
+                      <span className={`text-[9px] font-normal ${activeOrder ? "text-warning" : "text-ink-muted"}`}>
+                        {activeOrder ? activeOrder : "Libre"}
+                      </span>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </aside>
+
+        {/* Kanban columns */}
+        <div className="flex-1 flex gap-3 p-4 overflow-x-auto">
+          {KANBAN_STAGES.map((stage) => {
+            const stageOrders = getOrdersByStage(stage);
+            return (
+              <div
+                key={stage}
+                className="min-w-[180px] flex-1 bg-paper-soft border border-hairline rounded-lg p-3"
+                role="region"
+                aria-label={`${STAGE_DISPLAY_NAMES[stage]} - ${stageOrders.length} orden${stageOrders.length !== 1 ? "es" : ""}`}
+              >
+                <div className="flex justify-between items-center px-1 py-1.5 mb-2">
+                  <span className="font-display text-[10px] font-medium uppercase tracking-[0.12em] text-ink-muted">
+                    {STAGE_DISPLAY_NAMES[stage]}
+                  </span>
+                  <span className="text-[10px] border border-hairline rounded px-1.5 py-0.5 text-ink-muted tabular-nums">
+                    {stageOrders.length}
+                  </span>
                 </div>
-              )}
 
-              {stageOrders.map((order) => (
-                <OrderCard
-                  key={order.id}
-                  order={order}
-                  currentStage={getCurrentStage(order.id)}
-                  machines={machines.filter(
-                    (m) =>
-                      (stage === "recibido" && m.type === "washer") ||
-                      (stage === "lavando" && m.type === "dryer") ||
-                      true
-                  )}
-                  onAdvanced={fetchData}
-                />
-              ))}
-            </div>
-          );
-        })}
+                {stageOrders.length === 0 && stage === "recibido" && orders.length === 0 && (
+                  <div className="text-center py-8 text-ink-muted text-[11px] leading-relaxed">
+                    No hay órdenes activas.
+                    <br />
+                    Crea una con "Nueva orden"
+                  </div>
+                )}
+
+                {stageOrders.map((order) => (
+                  <OrderCard
+                    key={order.id}
+                    order={order}
+                    currentStage={getCurrentStage(order.id)}
+                    machines={machines.filter(
+                      (m) =>
+                        (stage === "recibido" && m.type === "washer") ||
+                        (stage === "lavando" && m.type === "dryer") ||
+                        true
+                    )}
+                    onAdvanced={fetchData}
+                  />
+                ))}
+              </div>
+            );
+          })}
+        </div>
       </div>
-
-      {/* FAB */}
-      <button
-        onClick={() => setShowNewOrder(true)}
-        className="fixed bottom-6 right-6 w-16 h-16 rounded-full bg-[#1a1a2e] text-white text-2xl shadow-lg flex items-center justify-center active:bg-[#2a2a4e] transition-colors z-40"
-        aria-label="Nueva orden"
-      >
-        +
-      </button>
 
       {showNewOrder && (
         <NewOrderForm

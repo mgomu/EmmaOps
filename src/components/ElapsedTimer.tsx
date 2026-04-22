@@ -33,9 +33,17 @@ export function ElapsedTimer({ startedAt, className = "" }: ElapsedTimerProps) {
     return () => clearInterval(interval);
   }, [startedAt]);
 
+  const minutes = Math.floor(elapsed / 60000);
+  const colorClass =
+    minutes >= 60
+      ? "text-danger"
+      : minutes >= 30
+        ? "text-warning"
+        : "text-ink-muted";
+
   return (
-    <span className={`tabular-nums font-bold text-sm text-red-600 ${className}`}>
-      ⏱ {formatElapsed(elapsed)}
+    <span className={`tabular-nums text-[11px] font-medium ${colorClass} ${className}`}>
+      {formatElapsed(elapsed)}
     </span>
   );
 }

@@ -44,9 +44,9 @@ export const BUSINESS_UNIT_LABELS: Record<BusinessUnit, string> = {
 };
 
 export const BUSINESS_UNIT_COLORS: Record<BusinessUnit, string> = {
-  walkin: "#4CAF50",
-  b2b: "#2196F3",
-  subscription: "#FF9800",
+  walkin: "#3b6b3f",
+  b2b: "#8a8a3b",
+  subscription: "#b08a2e",
 };
 
 export type PaymentMethod = "efectivo" | "tarjeta" | "transferencia";

@@ -44,7 +44,7 @@ export function OrderCard({
     });
 
     if (rpcError) {
-      setError("Error al avanzar orden. Intenta de nuevo.");
+      setError("Error al avanzar. Intenta de nuevo.");
       setAdvancing(false);
       return;
     }
@@ -64,36 +64,36 @@ export function OrderCard({
   const buColor = BUSINESS_UNIT_COLORS[order.business_unit];
 
   return (
-    <div className="bg-white rounded-md p-3 shadow-sm mt-2">
-      <div className="flex items-center justify-between mb-1">
-        <span className="text-sm font-semibold truncate max-w-[120px]">
+    <div className="bg-white border border-hairline rounded-md p-3 shadow-xs mt-2">
+      <div className="flex items-start justify-between gap-2 mb-1.5">
+        <span className="font-display text-[13px] font-medium text-ink-soft truncate leading-tight">
           #{order.id} {order.customer_name}
         </span>
         <span
-          className="text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded"
-          style={{ backgroundColor: buColor + "20", color: buColor }}
+          className="shrink-0 text-[9px] font-semibold uppercase tracking-[0.06em] px-1.5 py-0.5 rounded-sm"
+          style={{ backgroundColor: buColor + "18", color: buColor }}
         >
           {BUSINESS_UNIT_LABELS[order.business_unit]}
         </span>
       </div>
 
-      <div className="flex justify-between text-[11px] text-gray-500">
+      <div className="flex justify-between text-[11px] text-ink-muted">
         <span>{order.kg_amount} kg</span>
-        <span>${order.price}</span>
+        <span>${order.price.toLocaleString()}</span>
       </div>
 
       {currentStage?.machine_id && (
-        <div className="text-[11px] text-gray-600 mt-1 bg-gray-100 px-1.5 py-0.5 rounded inline-block">
+        <div className="text-[10px] text-ink-muted mt-1.5 border border-hairline px-1.5 py-0.5 rounded inline-block">
           Máquina asignada
         </div>
       )}
 
       {currentStage && !currentStage.ended_at && (
-        <ElapsedTimer startedAt={currentStage.started_at} className="mt-1 block" />
+        <ElapsedTimer startedAt={currentStage.started_at} className="mt-1.5 block" />
       )}
 
       {error && (
-        <p className="text-[11px] text-red-500 mt-1">{error}</p>
+        <p className="text-[11px] text-danger mt-1">{error}</p>
       )}
 
       {nextStages.length > 0 && (
@@ -103,9 +103,9 @@ export function OrderCard({
               key={stage}
               onClick={() => handleAdvanceClick(stage)}
               disabled={advancing}
-              className="w-full py-2.5 border-2 border-dashed border-gray-300 rounded-md text-[12px] text-gray-500 active:bg-gray-100 transition-colors disabled:opacity-50 min-h-[48px]"
+              className="w-full py-2.5 border border-dashed border-hairline-strong rounded-md text-[11px] text-ink-muted active:bg-cream transition-colors disabled:opacity-50 min-h-[44px]"
             >
-              {advancing ? "..." : `→ ${STAGE_DISPLAY_NAMES[stage]}`}
+              {advancing ? "···" : `→ ${STAGE_DISPLAY_NAMES[stage]}`}
             </button>
           ))}
         </div>
@@ -115,16 +115,18 @@ export function OrderCard({
         <button
           onClick={() => handleAdvance("finalizado")}
           disabled={advancing}
-          className="w-full mt-2 py-2.5 bg-green-600 text-white rounded-md text-[12px] font-medium active:bg-green-700 transition-colors disabled:opacity-50 min-h-[48px]"
+          className="w-full mt-2 py-2.5 bg-emma text-paper rounded-md text-[12px] font-medium font-display active:bg-emma-deep transition-colors disabled:opacity-50 min-h-[44px]"
         >
-          {advancing ? "..." : "✓ Finalizar"}
+          {advancing ? "···" : "Finalizar orden"}
         </button>
       )}
 
       {showMachinePicker && (
-        <div className="fixed inset-0 bg-black/50 flex items-end z-50">
-          <div className="bg-white w-full rounded-t-xl p-4 pb-8">
-            <h3 className="text-sm font-semibold mb-3">Seleccionar máquina</h3>
+        <div className="fixed inset-0 bg-ink/40 flex items-end z-50">
+          <div className="bg-paper w-full rounded-t-xl p-4 pb-8 border-t border-hairline">
+            <h3 className="font-display text-sm font-medium text-emma mb-3">
+              Seleccionar máquina
+            </h3>
             <div className="grid grid-cols-2 gap-2">
               {machines.map((machine) => (
                 <button
@@ -137,7 +139,7 @@ export function OrderCard({
                       machine.id
                     )
                   }
-                  className="py-4 bg-gray-100 rounded-lg text-sm font-medium active:bg-gray-200 transition-colors min-h-[64px]"
+                  className="py-4 border border-hairline rounded-md text-sm text-ink-soft active:bg-cream transition-colors min-h-[56px]"
                 >
                   {machine.name}
                 </button>
@@ -145,7 +147,7 @@ export function OrderCard({
             </div>
             <button
               onClick={() => setShowMachinePicker(false)}
-              className="w-full mt-3 py-2 text-sm text-gray-500"
+              className="w-full mt-3 py-2 text-[11px] text-ink-muted tracking-[0.1em] uppercase font-display"
             >
               Cancelar
             </button>

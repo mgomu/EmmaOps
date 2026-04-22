@@ -1,26 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Familjen+Grotesk:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  /* Emma Green — primary brand color */
+  --color-emma: #173524;
+  --color-emma-deep: #0f2419;
+  --color-emma-hover: #1e4430;
+  --color-emma-muted: #6b8572;
+  --color-emma-pale: #d8e0d8;
+  --color-emma-wash: #ecf0ea;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Botanical accents */
+  --color-olive: #8a8a3b;
+  --color-sage: #a9bdab;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Warm paper whites — never pure white */
+  --color-paper: #f6f4ee;
+  --color-paper-soft: #fbfaf5;
+  --color-cream: #efece3;
+
+  /* Ink — warm-tinted darks */
+  --color-ink: #1a1a17;
+  --color-ink-soft: #3d3d36;
+  --color-ink-muted: #6e6e63;
+
+  /* Hairlines */
+  --color-hairline: #d9d7cf;
+  --color-hairline-strong: #b8b6ae;
+
+  /* Semantic — earth tones only, no pure red/blue */
+  --color-success: #3b6b3f;
+  --color-warning: #b08a2e;
+  --color-danger: #8e3a2a;
+
+  /* Typography */
+  --font-sans: 'Familjen Grotesk', 'Inter', system-ui, sans-serif;
+  --font-display: 'Montserrat', 'Helvetica Neue', system-ui, sans-serif;
+
+  /* Elevation — green-tinted, editorial */
+  --shadow-xs: 0 1px 2px rgba(23, 53, 36, 0.06);
+  --shadow-sm: 0 2px 8px rgba(23, 53, 36, 0.06);
+  --shadow-md: 0 8px 24px rgba(23, 53, 36, 0.08);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f6f4ee;
+  color: #1a1a17;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: #173524;
+  color: #f6f4ee;
 }
